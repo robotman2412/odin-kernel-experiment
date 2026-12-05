@@ -1,5 +1,6 @@
 package prekernel
 
+import "base:runtime"
 import "core:fmt"
 import "core:io"
 import "efi"
@@ -29,13 +30,14 @@ println :: proc(message: cstring16) {
 }
 
 @(export)
-efi_handover :: proc(efi_handle: rawptr, efi_system_table: ^efi.EfiSystemTable) -> ! {
-	{
-		efi_system_table.con_out->clear_screen()
-		stdout = efi.EfiTextOutputWriter_init(&stdout_backing, efi_system_table.con_out)
-		println("Loki prekernel")
-		printf("Load offset: 0x%016x\n", uintptr(&__image_base))
-	}
+efi_handover :: proc "c" (efi_handle: rawptr, efi_system_table: ^efi.EfiSystemTable) -> ! {
+	context = runtime.default_context()
+
+	efi_system_table.con_out->clear_screen()
+	stdout = efi.EfiTextOutputWriter_init(&stdout_backing, efi_system_table.con_out)
+
+	println("Loki prekernel")
+	printf("Load offset: 0x%016x\n", uintptr(&__image_base))
 
 	for {}
 }
