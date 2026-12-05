@@ -10,8 +10,6 @@ add_global_arguments(
     language: 'c',
 )
 
-subdir('common')
-
 odin_dep = meson.get_compiler('c').find_library(
     'odin',
     dirs: meson.current_build_dir() / '..' / 'odin_prekernel',
@@ -26,9 +24,10 @@ pe_machine = {
 
 executable(
     'prekernel',
+    '../common/crt.c',
     'efistub/reloc_' + host_machine.cpu_family() + '.S',
     install: true,
-    dependencies: [common_dep, odin_dep],
+    dependencies: [odin_dep],
     include_directories: ['efistub'],
     link_args: [
         '-nodefaultlibs',
